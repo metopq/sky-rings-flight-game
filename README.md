@@ -10,7 +10,7 @@ Built for the make.fun bounty **"Make the best flight game"** (deadline 20 Dec 2
 
 ## Play
 
-Open `index.html` in any modern browser (double-click it, or serve the folder with any static server). That's it.
+Open `game/index.html` in any modern browser (double-click it, or serve the folder with any static server). That's it.
 
 ## How to play
 
@@ -39,17 +39,19 @@ You pilot a little prop plane over sunset mountains. Fly through **golden rings*
 
 ## Files
 
-- `index.html` — the entire game (HTML + CSS + JS, ~22 KB)
+- `game/index.html` — the entire game (HTML + CSS + JS, ~22 KB), offline
+- `main.ts` — hand-in: copies game/ + screenshots/ to /output, writes dossier.json
+- `vendor/makefun-game.ts` — make.fun kit library, unchanged
+- `screenshots/` — real renders of the game
 - `README.md` — this file
 
 ## Run (make.fun)
 
 ```bash
-npx tsx main.ts
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Starts an HTTP server on `$PORT` (default 3000) serving the game at `/`.
-No dependencies — `main.ts` uses only `node:http` and `node:fs`.
+Copies `game/` and `screenshots/` to the output dir and writes `dossier.json`. Play by serving `game/` with any static server.
 
 ## License
 

@@ -1,45 +1,34 @@
-// Sky Rings — make.fun entry point
-// Run with: npx tsx main.ts
-// Starts an HTTP server on $PORT (default 3000) serving index.html at /.
-// No dependencies: node:http + node:fs only.
+// Sky Rings hand-in (Node 22, standard library only).
+// Copies game/ and screenshots/ beside this file to /output (or
+// MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
+// with buildDossier from the vendored make.fun library, unchanged.
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const indexPath = join(here, "index.html");
-const port = Number(process.env.PORT) || 3000;
+mkdirSync(out, { recursive: true });
+cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+}
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? "/", "http://localhost");
+const caps: DossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
 
-  if (url.pathname === "/" || url.pathname === "/index.html") {
-    try {
-      const html = await readFile(indexPath);
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache",
-      });
-      res.end(html);
-    } catch {
-      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("index.html not found");
-    }
-    return;
-  }
-
-  if (url.pathname === "/health") {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("ok");
-    return;
-  }
-
-  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Not found");
-});
-
-server.listen(port, () => {
-  console.log(`Sky Rings listening on http://localhost:${port}`);
-});
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log('dossier.json written to', out);
+} catch (err) {
+  console.error('main.ts: no dossier.json written:', err instanceof Error ? err.message : err);
+  process.exitCode = 1;
+}
