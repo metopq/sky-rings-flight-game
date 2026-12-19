@@ -1,0 +1,1 @@
+{"description":"Sky Rings — a complete offline browser flight game in a single HTML file. Built for the make.fun 'Make the best flight game' bounty.","engines":{"node":">=18"},"keywords":["game","flight-game","canvas","make.fun"],"license":"MIT","main":"main.ts","name":"sky-rings-flight-game","scripts":{"start":"tsx main.ts"},"type":"module","version":"1.0.0"}
